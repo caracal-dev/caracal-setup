@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/fs"
 	"net/http"
 	"os"
 	"os/exec"
@@ -114,10 +113,6 @@ func (a *App) RunSetup(request SetupRequest) (SetupResult, error) {
 	a.emitPhase("first-run", "Mandatory Setup", "complete", "ujust first-run finished successfully.")
 	a.emitPhase("finish", "Reboot", "ready", "Setup is complete. Reboot now to finish applying group and session changes.")
 
-	// Write completion marker so HasLaunchCompleted returns true on next launch.
-	markerPath := filepath.Join(targetHome, ".local/share/caracal/setup-launch-version")
-	_ = os.WriteFile(markerPath, []byte("completed\n"), 0644)
-
 	return SetupResult{
 		AppliedUsername: currentUser,
 		AppliedHome:     targetHome,
@@ -183,9 +178,7 @@ type ImageOption struct {
 }
 
 // HasLaunchCompleted reports whether the mandatory first-run has already been
-// completed by checking if ~/.local/share/caracal/setup-launch-version contains "completed".
-// The launcher script writes "launched" to prevent re-launching on subsequent logins;
-// RunSetup promotes it to "completed" after a successful first-run.
+// run by checking if ~/.local/share/caracal/setup-launch-version contains "launched".
 func (a *App) HasLaunchCompleted() bool {
 	user := currentDesktopUser()
 	if user == "" {
@@ -195,11 +188,12 @@ func (a *App) HasLaunchCompleted() bool {
 	if home == "" {
 		return false
 	}
-	data, err := fs.ReadFile(os.DirFS(home), ".local/share/caracal/setup-launch-version")
+	path := filepath.Join(home, ".local/share/caracal/setup-launch-version")
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return false
 	}
-	return strings.Contains(string(data), "completed")
+	return strings.Contains(string(data), "launched")
 }
 
 // GetCurrentImageName returns the image name of the currently booted ostree
@@ -279,18 +273,6 @@ func (a *App) GetAvailableImages() []ImageOption {
 			Label:       "Caracal Developer Experience (NVIDIA)",
 			ImageName:   "caracal-dx-nvidia",
 			Description: "Caracal DX with NVIDIA driver support",
-			Recommended: hasNvidia,
-		},
-		{
-			Label:       "Caracal Gaming",
-			ImageName:   "caracal-gaming",
-			Description: "Heavy all-in-one Caracal based on Bazzite. For music production and gaming",
-			Recommended: !hasNvidia,
-		},
-		{
-			Label:       "Caracal Gaming (NVIDIA)",
-			ImageName:   "caracal-gaming-nvidia",
-			Description: "Bazzite-based Caracal with NVIDIA driver support. For music production and gaming",
 			Recommended: hasNvidia,
 		},
 	}
@@ -391,10 +373,6 @@ func imageDisplayName(imageName string) string {
 		return "Caracal Developer Experience"
 	case "caracal-dx-nvidia":
 		return "Caracal Developer Experience (NVIDIA)"
-	case "caracal-gaming":
-		return "Caracal Gaming"
-	case "caracal-gaming-nvidia":
-		return "Caracal Gaming (NVIDIA)"
 	default:
 		return imageName
 	}
@@ -523,10 +501,10 @@ func runCommandAsUser(cmd *exec.Cmd, username string, home string) error {
 
 func terminalCommand(command string, args []string) (*exec.Cmd, error) {
 	switch command {
-	case "konsole":
-		return exec.Command("konsole", args...), nil
 	case "ghostty":
 		return exec.Command("ghostty", args...), nil
+	case "konsole":
+		return exec.Command("konsole", args...), nil
 	case "gnome-terminal":
 		return exec.Command("gnome-terminal", args...), nil
 	case "ptyxis":
@@ -559,8 +537,7 @@ func environmentAssignments(env []string, username string, home string) []string
 			assignments = append(assignments, item)
 		}
 	}
-	return append(
-		assignments,
+	return append(assignments,
 		"HOME="+home,
 		"USER="+username,
 		"LOGNAME="+username,
@@ -699,15 +676,15 @@ func isExecutableFile(path string) bool {
 func findTerminal() (terminalCandidate, error) {
 	candidates := []terminalCandidate{
 		{
-			Command: "konsole",
-			Args: func(home string, script string) []string {
-				return []string{"--workdir", home, "-e", "bash", "-lc", script}
-			},
-		},
-		{
 			Command: "ghostty",
 			Args: func(home string, script string) []string {
 				return []string{"--working-directory", home, "-e", "bash", "-lc", script}
+			},
+		},
+		{
+			Command: "konsole",
+			Args: func(home string, script string) []string {
+				return []string{"--workdir", home, "-e", "bash", "-lc", script}
 			},
 		},
 	}
@@ -825,10 +802,10 @@ func desktopIDToTerminalCandidate(id string) (terminalCandidate, bool) {
 	switch normalized {
 	case "org.alacritty.Alacritty.desktop", "Alacritty.desktop":
 		return commandToTerminalCandidate("ghostty")
-	case "org.kde.konsole.desktop":
-		return commandToTerminalCandidate("konsole")
 	case "com.mitchellh.ghostty.desktop":
 		return commandToTerminalCandidate("ghostty")
+	case "org.kde.konsole.desktop":
+		return commandToTerminalCandidate("konsole")
 	case "org.gnome.Console.desktop":
 		return commandToTerminalCandidate("kgx")
 	case "org.gnome.Terminal.desktop":
@@ -844,13 +821,6 @@ func desktopIDToTerminalCandidate(id string) (terminalCandidate, bool) {
 
 func commandToTerminalCandidate(command string) (terminalCandidate, bool) {
 	switch filepath.Base(command) {
-	case "konsole":
-		return terminalCandidate{
-			Command: "konsole",
-			Args: func(home string, script string) []string {
-				return []string{"--workdir", home, "-e", "bash", "-lc", script}
-			},
-		}, true
 	case "ghostty":
 		return terminalCandidate{
 			Command: "ghostty",
@@ -863,6 +833,13 @@ func commandToTerminalCandidate(command string) (terminalCandidate, bool) {
 			Command: "gnome-terminal",
 			Args: func(home string, script string) []string {
 				return []string{"--working-directory", home, "--", "bash", "-lc", script}
+			},
+		}, true
+	case "konsole":
+		return terminalCandidate{
+			Command: "konsole",
+			Args: func(home string, script string) []string {
+				return []string{"--workdir", home, "-e", "bash", "-lc", script}
 			},
 		}, true
 	case "ptyxis":

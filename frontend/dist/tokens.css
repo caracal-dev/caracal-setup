@@ -1,0 +1,106 @@
+/* ============================================================
+ * Caracal Setup — design tokens (hallmark custom: "warm workshop")
+ * Genre: editorial · Macrostructure: Narrative Workflow
+ * paper: oklch(15% 0.010 74) · accent: oklch(83% 0.126 74) · chromatic-amber
+ * Fonts bundled offline-safe (latin woff2) — no CDN dependency.
+ * ============================================================ */
+
+/* ---------- fonts ---------- */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-sans-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-sans-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-serif-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/ibm-plex-mono-500.woff2") format("woff2");
+}
+
+:root {
+  /* ---------- color ---------- */
+  --color-paper:      oklch(15% 0.010 74);
+  --color-paper-2:    oklch(18.5% 0.012 74);
+  --color-paper-3:    oklch(12% 0.008 74);
+  --color-ink:        oklch(90% 0.018 78);
+  --color-ink-2:      oklch(72% 0.016 78);
+  --color-muted:      oklch(62% 0.014 78);
+  --color-rule:       oklch(30% 0.014 74);
+  --color-rule-2:     oklch(22% 0.012 74);
+  --color-accent:     oklch(83% 0.126 74);
+  --color-accent-2:   oklch(86% 0.135 72);
+  --color-accent-ink: oklch(16% 0.020 74);
+  --color-focus:      oklch(84% 0.190 70);
+  --color-success:    oklch(80% 0.130 152);
+  --color-danger:     oklch(66% 0.160 22);
+  --color-info:       oklch(75% 0.085 230);
+
+  /* ---------- fonts ---------- */
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+
+  /* ---------- space (4 pt) ---------- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs:  0.75rem;
+  --space-sm:  1rem;
+  --space-md:  1.5rem;
+  --space-lg:  2rem;
+  --space-xl:  3rem;
+  --space-2xl: 4.5rem;
+  --space-3xl: 7rem;
+
+  /* ---------- type ---------- */
+  --text-xs: 0.72rem;
+  --text-sm: 0.85rem;
+  --text-base: 1rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(1.75rem, 2.5vw + 0.75rem, 2.5rem);
+
+  /* ---------- motion ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-instant: 0ms;
+  --dur-short: 140ms;
+  --dur-base: 220ms;
+  --dur-med: 300ms;
+
+  /* ---------- shape ---------- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --rule-hair: 1px;
+}

@@ -4,51 +4,53 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Caracal Setup</title>
+   <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/main.css" />
   </head>
   <body>
-    <main class="app-shell">
+   <main class="app-shell">
       <section class="setup-card">
-        <div class="brand-row">
-          <img class="brand-mark" src="/assets/images/caracal.png" alt="Caracal logo" />
-          <div>
-            <p class="eyebrow">Caracal OS</p>
-            <h1>First Launch Setup</h1>
-          </div>
-        </div>
-        <section class="welcome-panel">
-          <h2 class="welcome-heading">Welcome to Caracal OS!</h2>
-          <p class="welcome-copy">
-            A custom bootc image built on Fedora Kinoite (KDE Plasma), tuned from the ground up
-            for audio production. Caracal-OS delivers a fast, immutable Linux desktop with a lean
-            core production stack ready on first boot, while the larger DAW, plugin, instrument,
-            and utility catalog is handled by the bundled Caracal Software Installer.
-          </p>
-          <div class="socials-row">
-            <a class="social-link" href="https://bsky.app/profile/caracal-os.org" target="_blank">
-              <img src="/assets/icons/bluesky-icon.svg" alt="" /> Bluesky
-            </a>
-            <a class="social-link" href="https://mastodon.social/@caracal_os" target="_blank">
-              <img src="/assets/icons/mastodon-icon.svg" alt="" /> Mastodon
-            </a>
-            <a class="social-link" href="https://github.com/caracal-dev/caracal" target="_blank">
-              <img src="/assets/icons/github.png" alt="" /> GitHub
-            </a>
-            <a class="social-link" href="https://matrix.to/#/#caracal-os:matrix.org" target="_blank">
-              <img src="/assets/icons/matrix.svg" alt="" /> Matrix
-            </a>
-            <a class="social-link website-link" href="https://caracal-os.org" target="_blank">
-              Website &nearr;
-            </a>
-          </div>
-        </section>
         <section class="step-strip" aria-label="Setup progress">
           <div class="step-chip is-active" data-step="first-run">1. First Run</div>
           <div class="step-chip" data-step="finish">2. Reboot</div>
           <div class="step-chip" data-step="switcher">Switch Version</div>
         </section>
 
-        <section id="page-first-run" class="page-panel">
+        <div class="stage-area">
+          <header class="masthead">
+            <div class="brand-row">
+              <img class="brand-mark" src="/assets/images/caracal.png" alt="Caracal logo" />
+              <div>
+                <p class="eyebrow">First Launch Setup</p>
+                <h1 class="welcome-heading">Welcome to Caracal OS!</h1>
+              </div>
+            </div>
+            <p class="welcome-copy">
+              A custom bootc image built on Fedora Kinoite (KDE Plasma), tuned from the ground up
+              for audio production. Caracal-OS delivers a fast, immutable Linux desktop with a lean
+              core production stack ready on first boot, while the larger DAW, plugin, instrument,
+              and utility catalog is handled by the bundled Caracal Software Installer.
+            </p>
+            <div class="socials-row">
+              <a class="social-link" href="https://bsky.app/profile/caracal-os.org" target="_blank">
+                <img src="/assets/icons/bluesky-icon.svg" alt="" /> Bluesky
+              </a>
+              <a class="social-link" href="https://mastodon.social/@caracal_os" target="_blank">
+                <img src="/assets/icons/mastodon-icon.svg" alt="" /> Mastodon
+              </a>
+              <a class="social-link" href="https://github.com/caracal-dev/caracal" target="_blank">
+                <img src="/assets/icons/github.png" alt="" /> GitHub
+              </a>
+              <a class="social-link" href="https://matrix.to/#/#caracal-os:matrix.org" target="_blank">
+                <img src="/assets/icons/matrix.svg" alt="" /> Matrix
+              </a>
+              <a class="social-link website-link" href="https://caracal-os.org" target="_blank">
+                Website &nearr;
+              </a>
+            </div>
+          </header>
+
+          <section id="page-first-run" class="page-panel">
           <section class="hero-panel">
             <div>
               <p class="eyebrow">Step 1</p>
@@ -91,8 +93,7 @@
           <section class="panel">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Log</p>
-                <h3>Activity</h3>
+               <h3>Activity</h3>
               </div>
             </div>
             <div id="log" class="log-output"></div>
@@ -121,8 +122,7 @@
           <section id="image-options" class="panel">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Images</p>
-                <h3>Available Caracal images</h3>
+               <h3>Available Caracal images</h3>
               </div>
             </div>
             <div id="image-grid" class="image-grid"></div>
@@ -140,8 +140,7 @@
           <section class="panel">
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Log</p>
-                <h3>Activity</h3>
+               <h3>Activity</h3>
               </div>
             </div>
             <div id="switcher-log" class="log-output"></div>
@@ -168,10 +167,10 @@
             <div class="action-row">
               <button id="reboot-button" class="primary-button" type="button">Reboot Now</button>
             </div>
-          </section>
+           </section>
+          </div>
         </section>
-      </section>
-    </main>
+      </main>
 
     <script src="/main.js"></script>
   </body>

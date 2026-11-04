@@ -274,6 +274,15 @@ function renderSwitcher() {
     if (isCurrent) card.classList.add("is-current");
     if (isSelected) card.classList.add("is-selected");
     card.dataset.imageName = img.imageName;
+    card.tabIndex = 0;
+    card.setAttribute("role", "radio");
+    card.setAttribute("aria-checked", String(isSelected));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        card.click();
+      }
+    });
 
     const info = document.createElement("div");
     info.innerHTML = `<strong>${escHtml(img.label)}</strong>` +
