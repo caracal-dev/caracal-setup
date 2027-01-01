@@ -113,6 +113,12 @@ func (a *App) RunSetup(request SetupRequest) (SetupResult, error) {
 	a.emitPhase("first-run", "Mandatory Setup", "complete", "ujust first-run finished successfully.")
 	a.emitPhase("finish", "Reboot", "ready", "Setup is complete. Reboot now to finish applying group and session changes.")
 
+	// Promote the launcher's "launched" marker to "completed" so future manual
+	// launches open the version switcher instead of the mandatory first-run page.
+	if err := writeSetupMarker(targetHome, "completed"); err != nil {
+		fmt.Fprintf(os.Stderr, "caracal-setup: could not record first-run completion: %v\n", err)
+	}
+
 	return SetupResult{
 		AppliedUsername: currentUser,
 		AppliedHome:     targetHome,
@@ -177,8 +183,35 @@ type ImageOption struct {
 	Recommended bool   `json:"recommended"`
 }
 
+// setupMarkerPath returns the file recording the state of the Caracal Setup
+// first-run flow (~/.local/share/caracal/setup-launch-version).
+func setupMarkerPath(home string) string {
+	return filepath.Join(home, ".local/share/caracal/setup-launch-version")
+}
+
+func writeSetupMarker(home string, state string) error {
+	path := setupMarkerPath(home)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(state+"\n"), 0o644)
+}
+
+// setupCompleted reports whether the first-run flow finished. The launcher
+// writes "launched" on the first login; only RunSetup promotes it to
+// "completed", so a bare "launched" marker must keep showing the first-run page.
+func setupCompleted(home string) bool {
+	data, err := os.ReadFile(setupMarkerPath(home))
+	if err != nil {
+		return false
+	}
+	return strings.TrimSpace(string(data)) == "completed"
+}
+
 // HasLaunchCompleted reports whether the mandatory first-run has already been
-// run by checking if ~/.local/share/caracal/setup-launch-version contains "launched".
+// completed by checking if ~/.local/share/caracal/setup-launch-version contains "completed".
+// The launcher script writes "launched" to prevent re-launching on subsequent logins;
+// RunSetup promotes it to "completed" after a successful first-run.
 func (a *App) HasLaunchCompleted() bool {
 	user := currentDesktopUser()
 	if user == "" {
@@ -188,12 +221,7 @@ func (a *App) HasLaunchCompleted() bool {
 	if home == "" {
 		return false
 	}
-	path := filepath.Join(home, ".local/share/caracal/setup-launch-version")
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return false
-	}
-	return strings.Contains(string(data), "launched")
+	return setupCompleted(home)
 }
 
 // GetCurrentImageName returns the image name of the currently booted ostree
